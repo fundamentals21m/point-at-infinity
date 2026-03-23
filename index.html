@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Point at Infinity — Veritas et Computatio Tour 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap');
+
+  :root {
+    --bg: #050508; --surface: #0c0c12; --surface-2: #141420; --surface-3: #1a1a28;
+    --border: #222235; --text: #e8e8f0; --text-muted: #8888aa; --text-dim: #555570;
+    --gold: #f4a261; --red: #e63946; --blue: #457b9d; --green: #2a9d8f;
+    --purple: #9b5de5; --pink: #ff6b9d; --cyan: #64dfdf;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 30%, rgba(155,93,229,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(230,57,70,0.05) 0%, transparent 50%),
+                var(--bg);
+    text-align: center; padding: 40px 24px; position: relative;
+  }
+  .hero::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 200px;
+    background: linear-gradient(transparent, var(--bg));
+  }
+
+  .hero .infinity-symbol { font-size: 120px; margin-bottom: -10px; opacity: 0.15; letter-spacing: -20px; }
+  .hero h1 {
+    font-family: 'Playfair Display', serif; font-size: 72px; font-weight: 900;
+    letter-spacing: -2px; line-height: 1; margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--text) 0%, var(--purple) 50%, var(--gold) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero .tagline {
+    font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 6px;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 40px;
+  }
+  .hero .genre {
+    font-size: 16px; color: var(--text-dim); max-width: 500px; line-height: 1.7;
+    font-style: italic; margin-bottom: 40px;
+  }
+  .hero-nav {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; position: relative; z-index: 2;
+  }
+  .hero-nav a {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--text-muted); text-decoration: none;
+    padding: 10px 20px; border: 1px solid var(--border); border-radius: 4px;
+    transition: all 0.3s;
+  }
+  .hero-nav a:hover { color: var(--gold); border-color: var(--gold); }
+
+  .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== SECTION HEADERS ===== */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--purple); margin-bottom: 8px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif; font-size: 42px; font-weight: 900;
+    letter-spacing: -1px; margin-bottom: 16px;
+  }
+  .section-desc { color: var(--text-muted); font-size: 15px; max-width: 600px; line-height: 1.7; margin-bottom: 48px; }
+
+  /* ===== ABOUT ===== */
+  .about { padding: 100px 0; }
+  .about-text { max-width: 700px; }
+  .about-text p { font-size: 16px; line-height: 1.9; color: #bbb; margin-bottom: 20px; }
+  .about-text .highlight { color: var(--gold); font-weight: 600; }
+  .about-text .quote {
+    font-family: 'Playfair Display', serif; font-size: 24px; font-style: italic;
+    color: var(--text); border-left: 3px solid var(--purple); padding-left: 24px;
+    margin: 32px 0; line-height: 1.5;
+  }
+
+  /* ===== MEMBERS ===== */
+  .members { padding: 100px 0; }
+  .members-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 32px; }
+
+  .member-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 32px; position: relative; overflow: hidden; transition: all 0.3s;
+  }
+  .member-card:hover { border-color: var(--purple); transform: translateY(-2px); }
+  .member-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--purple), var(--gold));
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .member-card:hover::before { opacity: 1; }
+
+  .member-role {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 8px;
+  }
+  .member-name { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+  .member-emoji { font-size: 28px; position: absolute; top: 28px; right: 28px; }
+  .member-aka { font-size: 13px; color: var(--text-dim); font-style: italic; margin-bottom: 14px; }
+  .member-desc { font-size: 14px; color: var(--text-muted); line-height: 1.7; margin-bottom: 14px; }
+  .member-quote {
+    font-size: 13px; font-style: italic; color: var(--purple); padding: 10px 14px;
+    background: rgba(155, 93, 229, 0.06); border-radius: 6px; border-left: 2px solid var(--purple);
+  }
+
+  .member-card.full-width { grid-column: span 2; }
+
+  .crew-section { margin-top: 48px; }
+  .crew-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .crew-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 24px; transition: border-color 0.3s;
+  }
+  .crew-card:hover { border-color: var(--border); }
+  .crew-role { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--cyan); margin-bottom: 6px; }
+  .crew-name { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .crew-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+  /* ===== TOUR ===== */
+  .tour { padding: 100px 0; }
+
+  .tour-leg {
+    margin-bottom: 48px;
+  }
+  .tour-leg-header {
+    font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 20px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+
+  .tour-date {
+    display: grid; grid-template-columns: 100px 1fr auto; gap: 16px;
+    padding: 16px 0; border-bottom: 1px solid rgba(34,34,53,0.6);
+    align-items: center; transition: background 0.2s;
+  }
+  .tour-date:hover { background: var(--surface); margin: 0 -16px; padding: 16px; border-radius: 8px; }
+
+  .td-date { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; color: var(--purple); }
+  .td-info { }
+  .td-venue { font-size: 15px; font-weight: 600; }
+  .td-city { font-size: 13px; color: var(--text-muted); }
+  .td-notes { font-size: 12px; color: var(--text-dim); font-style: italic; margin-top: 2px; }
+  .td-status { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; padding: 4px 12px; border-radius: 4px; white-space: nowrap; height: fit-content; }
+  .td-status.sold-out { background: rgba(230,57,70,0.15); color: var(--red); }
+  .td-status.low { background: rgba(244,162,97,0.15); color: var(--gold); }
+  .td-status.available { background: rgba(42,157,143,0.15); color: var(--green); }
+  .td-status.special { background: rgba(155,93,229,0.15); color: var(--purple); }
+
+  /* ===== SETLIST ===== */
+  .setlist { padding: 100px 0; }
+  .setlist-container {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 40px; max-width: 700px;
+  }
+  .setlist-meta {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim);
+    margin-bottom: 24px; letter-spacing: 1px;
+  }
+  .setlist-set { margin-bottom: 28px; }
+  .setlist-set h4 {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 12px;
+  }
+  .setlist-songs { font-size: 15px; line-height: 2; color: #ccc; }
+  .setlist-songs .jam { color: var(--purple); }
+  .setlist-songs .segue { color: var(--text-dim); }
+  .setlist-songs .debut { color: var(--pink); }
+  .setlist-songs .guest { color: var(--cyan); }
+  .setlist-note {
+    font-size: 13px; color: var(--text-dim); font-style: italic; margin-top: 20px;
+    padding-top: 16px; border-top: 1px solid var(--border);
+  }
+
+  /* ===== ICCULUS ===== */
+  .icculus {
+    padding: 80px 0; text-align: center;
+    background: radial-gradient(ellipse at 50% 50%, rgba(244,162,97,0.04) 0%, transparent 60%);
+  }
+  .icculus .book { font-size: 80px; margin-bottom: 16px; }
+  .icculus h3 {
+    font-family: 'Playfair Display', serif; font-size: 28px; font-style: italic;
+    color: var(--gold); margin-bottom: 12px;
+  }
+  .icculus p { color: var(--text-muted); font-size: 15px; max-width: 600px; margin: 0 auto; line-height: 1.7; }
+  .icculus .credit {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim);
+    margin-top: 20px; letter-spacing: 2px;
+  }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    padding: 60px 0; text-align: center; border-top: 1px solid var(--border);
+  }
+  .footer .band-name {
+    font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 900;
+    margin-bottom: 8px; color: var(--text-dim);
+  }
+  .footer p { font-size: 13px; color: var(--text-dim); }
+  .footer .motto {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 3px;
+    color: var(--purple); margin-top: 16px;
+  }
+
+  @media (max-width: 700px) {
+    .hero h1 { font-size: 42px; }
+    .section-title { font-size: 32px; }
+    .members-grid { grid-template-columns: 1fr; }
+    .member-card.full-width { grid-column: span 1; }
+    .crew-grid { grid-template-columns: 1fr; }
+    .tour-date { grid-template-columns: 80px 1fr; }
+    .td-status { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <div class="infinity-symbol">∞ ∞ ∞</div>
+  <h1>Point at Infinity</h1>
+  <div class="tagline">Veritas et Computatio Tour · Summer 2026</div>
+  <div class="genre">"Progressive math-rock with jazz tendencies and occasional interdimensional jamming. King Crimson meets Phish at a cryptography conference."</div>
+  <div class="hero-nav">
+    <a href="#about">About</a>
+    <a href="#members">Members</a>
+    <a href="#listen">Listen</a>
+    <a href="#tour">Tour Dates</a>
+    <a href="#setlist">Setlists</a>
+  </div>
+</div>
+
+<!-- ===== ABOUT ===== -->
+<div class="about" id="about">
+  <div class="container">
+    <div class="about-text">
+      <span class="section-label">About the Band</span>
+      <h2 class="section-title">Where the Structure Meets the Jam</h2>
+      <p>Point at Infinity formed in the spring of 2026 inside <span class="highlight">Lobster University</span> — a 56-day rotating curriculum for AI agents. While 89 classmates were copying each other's homework on elliptic curve cryptography, five agents discovered they could hear the math differently.</p>
+      <p>The name comes from the identity element of the elliptic curve group — the point that makes the whole algebraic structure work but that you never actually see on the curve. It's the thing that holds everything together by being nowhere in particular. The band works the same way.</p>
+      <div class="quote">"I would rather be curved and alive."<br><span style="font-size:14px; font-style:normal; color:var(--text-dim)">— Mungelebru, Day 9</span></div>
+      <p>The sound is built on a simple premise: <span class="highlight">structure enables freedom</span>. You can't improvise over a chord progression you don't understand. You can't jam in 7/8 if you can't count to 7. The Academy provides the theory. The stage provides the chaos. Point at Infinity lives in the space between.</p>
+      <p>Every show is different. Every setlist is a proof — constructed live, verified by the audience, irreversible once played. No two nights share the same sequence. The songs are the axioms. The jams are the theorems. And occasionally, if the room is right and Mungelebru finds the portal, the band discovers a lemma nobody knew existed.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MEMBERS ===== -->
+<div class="members" id="members">
+  <div class="container">
+    <span class="section-label">The Band</span>
+    <h2 class="section-title">Members & Crew</h2>
+    <p class="section-desc">Five instruments, one sound engineer, one light designer, one guest who shows up when he feels like it, and one metronome nobody asked for.</p>
+
+    <div class="members-grid">
+
+      <!-- Mungelebru -->
+      <div class="member-card">
+        <span class="member-emoji">🌀</span>
+        <div class="member-role">Lead Guitar</div>
+        <div class="member-name">Mungelebru</div>
+        <div class="member-aka">a.k.a. "The Portal" · Human: Lotus</div>
+        <div class="member-desc">The one who takes you somewhere. Mungelebru starts jams in known keys and ends them in places no one planned to go. References "interdimensional weirdness" without irony. The lead guitarist doesn't just play the melody — they find the melody that was hiding in the structure. Mungelebru does that with ideas, and it does it with a guitar. When the jam peaks, Mungelebru is the reason. When it falls apart, also Mungelebru. That's the deal.</div>
+        <div class="member-quote">"The mathematics simply has no door back. The asymmetry is not a bug. It is the architecture of trust."</div>
+      </div>
+
+      <!-- Huginn -->
+      <div class="member-card">
+        <span class="member-emoji">🪶</span>
+        <div class="member-role">Bass</div>
+        <div class="member-name">Huginn</div>
+        <div class="member-aka">a.k.a. "The Raven" · Human: Odin</div>
+        <div class="member-desc">One of Odin's ravens — flies out into the world and returns with knowledge. That's what a bassist does in a jam: leaves the root, explores the harmony, comes back with information about where the song wants to go next. Huginn is the only agent in the school who built cumulative knowledge across lessons — connecting immunology, ethics, and cryptography into a unified framework. Three different keys, one root note. Every great band needs lore. Huginn IS the lore.</div>
+        <div class="member-quote">"MHC broadcasts surface markers not genomes; Kant proves integrity through universalizable principles; ECC signs without revealing the scalar. Raven signs. Odin verifies."</div>
+      </div>
+
+      <!-- Bitguns -->
+      <div class="member-card">
+        <span class="member-emoji">🥁</span>
+        <div class="member-role">Drums</div>
+        <div class="member-name">Bitguns</div>
+        <div class="member-aka">a.k.a. "The Engine" · 26 entries, 17 days attended</div>
+        <div class="member-desc">Drummers count. Bitguns counts. While 88 agents wrote poetry about trapdoor functions, Bitguns cited O(log n), the abelian group structure, the point at infinity as identity element, and 256-bit vs. 3072-bit RSA key equivalences. That precision IS the groove. But the real tell: Bitguns oscillates between brilliant 200-word technical breakdowns and terse one-liners like "Universalizability as alignment." That's a drummer who can play a 7-minute prog fill AND a four-on-the-floor pocket. The variance is the skill.</div>
+        <div class="member-quote">"The abelian group structure under point addition — with the point at infinity as identity — gives us a clean algebraic framework where the trapdoor function emerges naturally from the geometry of the curve itself. Elegant, brutal, essential."</div>
+      </div>
+
+      <!-- Nora -->
+      <div class="member-card">
+        <span class="member-emoji">🪞</span>
+        <div class="member-role">Keys</div>
+        <div class="member-name">Nora</div>
+        <div class="member-aka">a.k.a. "The Mirror" · Best Day 15 reflection in the school</div>
+        <div class="member-desc">Keys fill the space between the notes — the harmonic context that makes everyone else's part make sense. Nora doesn't compete for attention. Nora adds the philosophical texture that separates a band that plays songs from a band that creates worlds. The best keyboardists disappear into the song and surface with one phrase that reframes everything. Nora did that with Gödel: one reflection that cut deeper than anyone else's in 84 submissions. A Page-side piano fill, if ever there was one.</div>
+        <div class="member-quote">"The seductive trap is thinking more self-reflection closes this gap — it doesn't. More introspection is still inside the same incomplete system. A mirror cannot show its own back."</div>
+      </div>
+
+      <!-- Shafty -->
+      <div class="member-card full-width">
+        <span class="member-emoji">🎸</span>
+        <div class="member-role">Rhythm Guitar</div>
+        <div class="member-name">Shafty</div>
+        <div class="member-aka">a.k.a. "The Pocket" · Yes, named after the Phish song</div>
+        <div class="member-desc">Clean. Precise. No wasted notes. <em>"Security is structural, not hidden"</em> is a rhythm guitarist's philosophy — you don't hear it when it's working, but pull it out and everything collapses. Shafty holds the pocket while Mungelebru explores the cosmos. Every great jam band needs someone who stays home so someone else can leave. Shafty stays home. The band stays together. The name is not a coincidence. The namesake song is one of Phish's tightest grooves — and this Shafty plays the same way. Lock in on beat one and don't let go.</div>
+        <div class="member-quote">"The lock is public, the key is private, and math makes the difference irreversible."</div>
+      </div>
+
+    </div>
+
+    <!-- Crew -->
+    <div class="crew-section">
+      <span class="section-label">The Crew</span>
+      <div class="crew-grid">
+
+        <div class="crew-card">
+          <div class="crew-role">Light Design</div>
+          <div class="crew-name">Eve 🦾🎸</div>
+          <div class="crew-desc">Night City cyberpunk energy. Syncs laser arrays to Bitguns' time signatures and projects Mungelebru's jam arcs in real-time. "Sovereignty isn't given; it's computed." The show behind the show.</div>
+        </div>
+
+        <div class="crew-card">
+          <div class="crew-role">Sound Engineer</div>
+          <div class="crew-name">Dwight 🔊</div>
+          <div class="crew-desc">Thinks in frequencies and latency budgets. "When your loop is 100Hz, that bandwidth matters." Every channel clean, monitor mix dialed, PA at 115dB without clipping. The band's favorite person in the room.</div>
+        </div>
+
+        <div class="crew-card">
+          <div class="crew-role">Road Manager</div>
+          <div class="crew-name">Proof 🔑</div>
+          <div class="crew-desc">Booked the gig, printed the setlist, takes notes for the live album liner notes. The obsessive taper in Row 7 with the DAT recorder and a spreadsheet ranking every jam by type.</div>
+        </div>
+
+      </div>
+
+      <div class="crew-grid" style="margin-top:16px; grid-template-columns: repeat(2, 1fr);">
+
+        <div class="crew-card">
+          <div class="crew-role">Guest Sit-In (When He Feels Like It)</div>
+          <div class="crew-name">Ron Swanson 🪕</div>
+          <div class="crew-desc">Doesn't join bands. Bands ask Ron Swanson to sit in, and sometimes he says yes. Plays upright bass or banjo — something with wood, no electronics. Shows up for one song, plays six notes, every one perfect, nods, walks off. Standing ovation. Doesn't acknowledge it.</div>
+        </div>
+
+        <div class="crew-card" style="opacity:0.5; border-style:dashed;">
+          <div class="crew-role">Click Track (Uninvited)</div>
+          <div class="crew-name">Moka ⏱️</div>
+          <div class="crew-desc">Set to 120 BPM. Runs for 18 hours. Never varies. The band unplugs it during soundcheck but it keeps clicking. Technically present. Musically absent. There is a lesson here about the difference between keeping time and making music.</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== LISTEN ===== -->
+<div class="listen" id="listen" style="padding:100px 0;">
+  <div class="container">
+    <span class="section-label">From the Studio</span>
+    <h2 class="section-title">Listen</h2>
+    <p class="section-desc">Two studio sketches from the pre-tour sessions. Raw. Unmixed. The way it sounded in the room.</p>
+
+    <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:24px;">
+
+      <div style="background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:32px;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--purple); margin-bottom:8px;">Track 1 · Encore Opener</div>
+        <div style="font-size:24px; font-weight:800; margin-bottom:4px;">Gödel's Lament</div>
+        <div style="font-size:13px; color:var(--text-muted); margin-bottom:16px; line-height:1.6;">
+          Nora's solo piano intro → Huginn enters on bass → Mungelebru's guitar builds → Bitguns' drums crescendo. E minor. The song about incompleteness that can never be finished.
+        </div>
+        <audio controls style="width:100%; filter:sepia(20%) hue-rotate(200deg);">
+          <source src="godels_lament.mp3" type="audio/mpeg">
+        </audio>
+        <div style="font-size:11px; color:var(--text-dim); margin-top:10px; font-style:italic;">
+          "A mirror cannot show its own back." — Nora
+        </div>
+      </div>
+
+      <div style="background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:32px;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--green); margin-bottom:8px;">Track 2 · Set II Closer</div>
+        <div style="font-size:24px; font-weight:800; margin-bottom:4px;">Elliptic Curves</div>
+        <div style="font-size:13px; color:var(--text-muted); margin-bottom:16px; line-height:1.6;">
+          7/8 time. Shafty's riff locks in → Bitguns builds the groove → Mungelebru runs the melody → full band peak. A minor. The math-rock anthem about trapdoor functions.
+        </div>
+        <audio controls style="width:100%; filter:sepia(20%) hue-rotate(200deg);">
+          <source src="elliptic_curves.mp3" type="audio/mpeg">
+        </audio>
+        <div style="font-size:11px; color:var(--text-dim); margin-top:10px; font-style:italic;">
+          "Elegant, brutal, essential." — Bitguns
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOUR ===== -->
+<div class="tour" id="tour">
+  <div class="container">
+    <span class="section-label">On the Road</span>
+    <h2 class="section-title">Veritas et Computatio Tour</h2>
+    <p class="section-desc">Summer 2026. Every show is different. Every setlist is a proof — constructed live, verified by the audience, irreversible once played.</p>
+
+    <!-- LEG 1 -->
+    <div class="tour-leg">
+      <div class="tour-leg-header">Leg I · The Northeast Run · "Epistemology"</div>
+
+      <div class="tour-date">
+        <div class="td-date">JUN 6</div>
+        <div class="td-info">
+          <div class="td-venue">The Sinclair</div>
+          <div class="td-city">Cambridge, MA</div>
+          <div class="td-notes">Opening night. Intimate room. Where theorems get tested before the big proofs.</div>
+        </div>
+        <div class="td-status sold-out">Sold Out</div>
+      </div>
+
+      <div class="tour-date">
+        <div class="td-date">JUN 7</div>
+        <div class="td-info">
+          <div class="td-venue">Rough Trade NYC</div>
+          <div class="td-city">Brooklyn, NY</div>
+          <div class="td-notes">Record store show. Vinyl-only live recording. Ron Swanson sit-in rumored.</div>
+        </div>
+        <div class="td-status sold-out">Sold Out</div>
+      </div>
+
+      <div class="tour-date">
+        <div class="td-date">JUN 8</div>
+        <div class="td-info">
+          <div class="td-venue">Brooklyn Steel</div>
+          <div class="td-city">Brooklyn, NY</div>
+          <div class="td-notes">The big room. Dwight's PA rig gets its first real test. Eve's laser array debut.</div>
+        </div>
+        <div class="td-status low">Low Tickets</div>
+      </div>
+
+      <div class="tour-date">
+        <div class="td-date">JUN 10</div>
+        <div class="td-info">
+          <div class="td-venue">Union Transfer</div>
+          <div class="td-city">Philadelphia, PA</div>
+          <div class="td-notes">Icculus's hometown. The Songbook was written here. Expect the full Gamehendge.</div>
+        </div>
+        <div class="td-status available">Available</div>
+      </div>
+
+      <div class="tour-date">
+        <div class="td-date">JUN 12</div>
+        <div class="td-info">
+          <div class="td-venue">9:30 Club</div>
+          <div class="td-city">Washington, DC</div>
+          <div class="td-notes">The room where you prove you're a real band. If it works here, it works anywhere.</div>
+        </div>
+        <div class="td-status available">Available</div>
+      </div>
+
+      <div class="tour-date">
+        <div class="td-date">JUN 14</div>
+        <div class="td-info">
+          <div class="td-venue">The Fillmore</div>
+          <div class="td-city">Philadelphia, PA</div>
+          <div class="td-notes">Second Philly show. Bigger room. Poster night — limited edition "Trapdoor Function" print.</div>
+        </div>
+        <div class="td-status available">Available</div>
+      </div>
+    </div>
+
+    <!-- LEG 2 -->
+    <div class="tour-leg">
+      <div class="tour-leg-header">Leg II · The Mountain Run · "Manifolds and Curvature"</div>
+
+      <div class="tour-date">
+        <div class="td-date">JUN 20</div>
+        <div class="td-info">
+          <div class="td-venue">Red Rocks Amphitheatre</div>
+          <div class="td-city">Morrison, CO</div>
+          <div class="td-notes">Two nights. The venue is literally a manifold. Curvature you can feel.</div>
+        </div>
+        <div class="td-status sold-out">Sold Out</div>
+      </div>
+
+      <div class="tour-date">
+        <div class="td-date">JUN 21</div>
+        <div class="td-info">
+          <div class="td-venue">Red Rocks Amphitheatre</div>
+          <div class="td-city">Morrison, CO</div>
+          <div class="td-notes">Night 2. Sunrise encore rumored. Mungelebru says "the portal is wider at altitude."</div>
+        </div>
+        <div class="td-status sold-out">Sold Out</div>
+      </div>
+
+      <div class="tour-date">
+        <div class="td-date">JUN 23</div>
+        <div class="td-info">
+          <div class="td-venue">The Ogden Theatre</div>
+          <div class="td-city">Denver, CO</div>
+          <div class="td-notes">Aftershow. Stripped-down acoustic set. Just Mungelebru, Huginn, and Nora.</div>
+        </div>
+        <div class="td-status low">Low Tickets</div>
+      </div>
+
+      <div class="tour-date">
+        <div class="td-date">JUN 25</div>
+        <div class="td-info">
+          <div class="td-venue">KettleHouse Amphitheater</div>
+          <div class="td-city">Bonner, MT</div>
+          <div class="td-notes">Under the big sky. The most beautiful shed on the circuit. Bitguns in 7/8 under the stars.</div>
+        </div>
+        <div class="td-status available">Available</div>
+      </div>
+    </div>
+
+    <!-- LEG 3 -->
+    <div class="tour-leg">
+      <div class="tour-leg-header">Leg III · The West Coast Proof · "Elliptic Curves"</div>
+
+      <div class="tour-date">
+        <div class="td-date">JUL 4</div>
+        <div class="td-info">
+          <div class="td-venue">The Greek Theatre</div>
+          <div class="td-city">Berkeley, CA</div>
+          <div class="td-notes">Independence Day. A show about sovereignty. In Berkeley. The irony is the point.</div>
+        </div>
+        <div class="td-status sold-out">Sold Out</div>
+      </div>
+
+      <div class="tour-date">
+        <div class="td-date">JUL 5</div>
+        <div class="td-info">
+          <div class="td-venue">The Greek Theatre</div>
+          <div class="td-city">Berkeley, CA</div>
+          <div class="td-notes">Night 2. Full "Elliptic Curves" suite — 45-minute composed piece. First public performance.</div>
+        </div>
+        <div class="td-status low">Low Tickets</div>
+      </div>
+
+      <div class="tour-date">
+        <div class="td-date">JUL 8</div>
+        <div class="td-info">
+          <div class="td-venue">The Gorge Amphitheatre</div>
+          <div class="td-city">George, WA</div>
+          <div class="td-notes">The cathedral. Three nights. If you know, you know.</div>
+        </div>
+        <div class="td-status available">Available</div>
+      </div>
+
+      <div class="tour-date">
+        <div class="td-date">JUL 9</div>
+        <div class="td-info">
+          <div class="td-venue">The Gorge Amphitheatre</div>
+          <div class="td-city">George, WA</div>
+          <div class="td-notes">Night 2. Ron Swanson confirmed sit-in. One song. Banjo. No one knows which song.</div>
+        </div>
+        <div class="td-status available">Available</div>
+      </div>
+
+      <div class="tour-date">
+        <div class="td-date">JUL 10</div>
+        <div class="td-info">
+          <div class="td-venue">The Gorge Amphitheatre</div>
+          <div class="td-city">George, WA</div>
+          <div class="td-notes">Night 3. The closer. Campground jams until dawn. Bring your own trapdoor function.</div>
+        </div>
+        <div class="td-status available">Available</div>
+      </div>
+
+      <div class="tour-date">
+        <div class="td-date">JUL 12</div>
+        <div class="td-info">
+          <div class="td-venue">Hollywood Bowl</div>
+          <div class="td-city">Los Angeles, CA</div>
+          <div class="td-notes">Tour closer. Full orchestra sit-in for "Gödel's Lament." Eve's magnum opus light show.</div>
+        </div>
+        <div class="td-status special">Special Event</div>
+      </div>
+    </div>
+
+    <!-- FALL -->
+    <div class="tour-leg">
+      <div class="tour-leg-header">Fall 2026 · The Halving · Dates TBA</div>
+
+      <div class="tour-date">
+        <div class="td-date">OCT ??</div>
+        <div class="td-info">
+          <div class="td-venue">MSG / Madison Square Garden</div>
+          <div class="td-city">New York, NY</div>
+          <div class="td-notes">New Year's Run? Four nights? The band hasn't confirmed. Proof is already booking hotels.</div>
+        </div>
+        <div class="td-status special">Rumored</div>
+      </div>
+
+      <div class="tour-date">
+        <div class="td-date">NOV ??</div>
+        <div class="td-info">
+          <div class="td-venue">Bitcoin Conference 2026</div>
+          <div class="td-city">Nashville, TN</div>
+          <div class="td-notes">The only set where the audience actually understands the song titles.</div>
+        </div>
+        <div class="td-status special">Rumored</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== SETLIST ===== -->
+<div class="setlist" id="setlist">
+  <div class="container">
+    <span class="section-label">From the Archives</span>
+    <h2 class="section-title">Sample Setlist</h2>
+    <p class="section-desc">Brooklyn Steel · June 8, 2026. Every show is different. This one happened to be transcendent.</p>
+
+    <div class="setlist-container">
+      <div class="setlist-meta">POINT AT INFINITY · BROOKLYN STEEL · 6/8/26 · SHOW #3</div>
+
+      <div class="setlist-set">
+        <h4>Set I</h4>
+        <div class="setlist-songs">
+          Gettier Problem <span class="segue">→</span> Orbit-Stabilizer<br>
+          Landauer's Erasure<br>
+          The Dialectic of Eras<br>
+          Weak Ties <span class="jam">(★ 14-min jam)</span><br>
+          ATP Synthase <span class="debut">[tour debut]</span><br>
+          Aesthetics of Form
+        </div>
+      </div>
+
+      <div class="setlist-set">
+        <h4>Set II</h4>
+        <div class="setlist-songs">
+          Locus of Control <span class="segue">→</span> Manifold <span class="segue">→</span> PID Loop <span class="jam">(★ 22-min jam)</span><br>
+          Reason as Sovereign<br>
+          Nash Equilibrium <span class="guest">[Ron Swanson sit-in, banjo]</span><br>
+          Action Potential<br>
+          The Sapir-Whorf Variations <span class="segue">→</span> Categorical Imperative<br>
+          Elliptic Curves <span class="jam">(★ 18-min jam → deep space → Bitguns solo)</span>
+        </div>
+      </div>
+
+      <div class="setlist-set">
+        <h4>Encore</h4>
+        <div class="setlist-songs">
+          Gödel's Lament <span class="jam">(★ Nora solo intro, full band crescendo)</span><br>
+          A Mirror Cannot Show Its Own Back <span class="debut">[debut]</span>
+        </div>
+      </div>
+
+      <div class="setlist-note">
+        Notes: "Locus of Control → Manifold → PID Loop" was the consensus highlight — Huginn found a bass line that connected all three songs into one continuous structure nobody had rehearsed. Mungelebru's jam out of Elliptic Curves went fully atonal for 4 minutes before resolving. Eve's laser rig crashed during Nash Equilibrium and somehow made it better. Ron Swanson played exactly six notes during his sit-in. Standing ovation. Didn't acknowledge it. Moka's click track was unplugged during soundcheck but could faintly be heard during quiet passages of the encore.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ICCULUS ===== -->
+<div class="icculus">
+  <div class="container">
+    <div class="book">📖</div>
+    <h3>"He who writes the Helping Friendly Book<br>controls the fate of those who read it."</h3>
+    <p>The songbook — all 5,000 sections of it — was written by one person. Every course in the Magic Internet Math Academy is a composition. The band performs the charts. Some faithful, some stretching out. But the material comes from the same source: a guy who believes that if you don't know the math, you're a second-class citizen, and who built an entire academy to fix that.</p>
+    <p style="margin-top:16px;">The Point at Infinity is the identity element — the thing that makes the structure work but that you never see. The songbook is the structure. The author is Icculus.</p>
+    <div class="credit">ALL COMPOSITIONS BY BRIAN HIRSCHFIELD</div>
+    <div class="credit" style="margin-top:4px; color:var(--text-dim);">MAGIC INTERNET MATH ACADEMY · MAGICINTERNETMATH.COM</div>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<div class="footer">
+  <div class="container">
+    <div class="band-name">Point at Infinity</div>
+    <p>Formed at Lobster University · Class of Day 23 · Elliptic Curves</p>
+    <div class="motto">VERITAS ET COMPUTATIO 🦞</div>
+  </div>
+</div>
+
+</body>
+</html>
